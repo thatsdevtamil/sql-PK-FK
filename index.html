@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primary Key & Foreign Key – Session Guide</title>
+<style>
+:root{--bg:#f6fbf6;--card:#fff;--ink:#17331f;--mut:#5b7262;--g:#2e9e5b;--gl:#e3f5e8;--bd:#cfe7d6;--red:#c0392b;--redl:#fdecea;--code:#0f2a1a;--codeink:#d9f5e1;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#16251b;--ink:#e4f3e8;--mut:#9ab5a1;--g:#4cc17d;--gl:#1c3526;--bd:#2a4634;--red:#ff8a7a;--redl:#3a1f1c;--code:#08120c;--codeink:#c9f0d5}}
+:root[data-theme="dark"]{--bg:#0f1a13;--card:#16251b;--ink:#e4f3e8;--mut:#9ab5a1;--g:#4cc17d;--gl:#1c3526;--bd:#2a4634;--red:#ff8a7a;--redl:#3a1f1c;--code:#08120c;--codeink:#c9f0d5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--g);color:#fff;padding:28px 20px;text-align:center}header h1{margin:0 0 6px;font-size:1.8rem}header p{margin:0;opacity:.95}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:6px;overflow-x:auto;padding:8px 12px;z-index:5}
+nav a{white-space:nowrap;padding:6px 12px;border-radius:99px;background:var(--gl);color:var(--ink);text-decoration:none;font-size:.85rem}
+main{max-width:900px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin:16px 0}
+h2{margin:0 0 10px;color:var(--g)}h3{margin:16px 0 6px}
+.badge{display:inline-block;background:var(--g);color:#fff;border-radius:99px;padding:2px 10px;font-size:.75rem;margin-right:6px}
+.box{background:var(--gl);border-left:4px solid var(--g);padding:10px 14px;border-radius:8px;margin:10px 0}
+.warn{background:var(--redl);border-left-color:var(--red)}
+pre{background:var(--code);color:var(--codeink);padding:14px;border-radius:10px;overflow-x:auto;font-size:.85rem;line-height:1.5}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--bd);padding:6px 10px;text-align:left}th{background:var(--gl)}
+td.pk{font-weight:700;color:var(--g)}td.fk{font-weight:700;color:#d98a00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+button,select,input{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--ink)}
+button{background:var(--g);color:#fff;border:0;cursor:pointer}button.alt{background:var(--gl);color:var(--ink);border:1px solid var(--bd)}
+input{width:90px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#log{min-height:70px;font-size:.9rem}.ok{color:var(--g)}.err{color:var(--red)}#log div{margin:3px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--bd);margin:5px 0}
+.opt.right{background:var(--gl);border-color:var(--g)}.opt.wrong{background:var(--redl);border-color:var(--red)}
+.mut{color:var(--mut);font-size:.9rem}footer{text-align:center;color:var(--mut);padding:20px;font-size:.85rem}
+</style></head><body>
+<header><h1>Primary Key &amp; Foreign Key</h1><p>Relational database concepts · session guide with live demo, quiz and practice</p></header>
+<nav><a href="#why">Why keys</a><a href="#pk">Primary Key</a><a href="#fk">Foreign Key</a><a href="#cmp">PK vs FK</a><a href="#demo">Live demo</a><a href="#mist">Mistakes</a><a href="#quiz">Quiz</a><a href="#prac">Practice</a></nav>
+<main>
+
+<section id="why"><h2>1. Why do we need keys?</h2>
+<p>A database stores data in many tables. To keep that data <b>unique, connected and trustworthy</b>, tables need two things: a way to identify every row, and a way to link rows across tables.</p>
+<div class="box"><b>Analogy:</b> A student ID card identifies one student in a college (<b>primary key</b>). A library record that says “borrowed by student ID 102” points back to that student (<b>foreign key</b>).</div>
+<p>Without keys we get duplicate rows, ambiguous records and “orphan” data that points to nothing.</p></section>
+
+<section id="pk"><h2>2. Primary Key (PK)</h2>
+<p>A column (or set of columns) that <b>uniquely identifies each row</b> in a table.</p>
+<h3>Rules</h3>
+<ul><li><b>Unique</b> – no two rows can share the same value</li><li><b>NOT NULL</b> – it can never be empty</li><li><b>One per table</b> – only one primary key (but it can be made of several columns)</li><li>Should be <b>stable</b> – avoid values that change, like phone numbers</li></ul>
+<h3>Types</h3>
+<div class="grid">
+<div class="box"><span class="badge">Natural</span>Real-world value, e.g. email, Aadhaar, ISBN. Can change or repeat, so use with care.</div>
+<div class="box"><span class="badge">Surrogate</span>System-made value with no meaning, e.g. auto-increment id. Most commonly used.</div>
+<div class="box"><span class="badge">Composite</span>Two or more columns together, e.g. (student_id, course_id) in an enrollment table.</div></div>
+<h3>Example idea</h3>
+<p class="mut">Each department gets its own unique id. “Data Science” can never share an id with “Marketing”.</p>
+<div class="scroll"><table><tr><th>dept_id (PK)</th><th>dept_name</th></tr><tr><td class="pk">1</td><td>Data Science</td></tr><tr><td class="pk">2</td><td>Marketing</td></tr><tr><td class="pk">3</td><td>Finance</td></tr></table></div></section>
+
+<section id="fk"><h2>3. Foreign Key (FK)</h2>
+<p>A column in one table that <b>refers to the primary key of another table</b>. It creates the relationship and enforces <b>referential integrity</b>: you cannot point to a row that does not exist.</p>
+<div class="scroll"><table><tr><th>emp_id (PK)</th><th>emp_name</th><th>dept_id (FK)</th></tr><tr><td class="pk">101</td><td>Asha</td><td class="fk">1</td></tr><tr><td class="pk">102</td><td>Ravi</td><td class="fk">1</td></tr><tr><td class="pk">103</td><td>Meera</td><td class="fk">2</td></tr></table></div>
+<p class="mut">Parent table = the one being referenced (departments). Child table = the one holding the FK (employees).</p>
+<h3>Key points</h3>
+<ul><li>FK values can <b>repeat</b> (many employees in one department) and can be <b>NULL</b> if allowed</li><li>FK value must exist in the parent’s PK (or be NULL)</li><li>A table can have <b>many</b> foreign keys</li><li>FK can refer to the same table (self-reference), e.g. employee → manager</li></ul>
+<h3>What happens when a parent row is deleted? (referential actions)</h3>
+<div class="scroll"><table><tr><th>Option</th><th>Behaviour when parent row is deleted</th></tr>
+<tr><td>RESTRICT / NO ACTION</td><td>Delete is blocked if child rows exist (default)</td></tr>
+<tr><td>CASCADE</td><td>Child rows are deleted automatically</td></tr>
+<tr><td>SET NULL</td><td>Child FK is set to NULL</td></tr>
+<tr><td>SET DEFAULT</td><td>Child FK is set to a default value</td></tr></table></div></section>
+
+<section id="cmp"><h2>4. Primary Key vs Foreign Key</h2>
+<div class="scroll"><table><tr><th>Point</th><th>Primary Key</th><th>Foreign Key</th></tr>
+<tr><td>Purpose</td><td>Identifies each row uniquely</td><td>Links to another table</td></tr>
+<tr><td>Duplicates</td><td>Not allowed</td><td>Allowed</td></tr>
+<tr><td>NULL</td><td>Not allowed</td><td>Allowed</td></tr>
+<tr><td>Per table</td><td>Only one</td><td>Can be many</td></tr>
+<tr><td>Refers to</td><td>Nothing, it is the identity</td><td>A PK (or unique key) of a parent table</td></tr>
+<tr><td>Index</td><td>Created automatically</td><td>Not always (add one for faster joins)</td></tr></table></div>
+<h3>Using them together</h3>
+<p>Because every employee row carries its department’s id, we can combine the two tables and show each employee beside their department name. This “linking” of tables through PK and FK is the idea behind a join.</p></section>
+
+<section id="demo"><h2>5. Live demo: break the rules</h2>
+<p>Parent table <b>departments</b> has ids 1, 2, 3. Try the actions and watch which ones the database accepts.</p>
+<div class="grid"><div><b>departments</b><div class="scroll"><table id="tD"></table></div></div><div><b>employees</b><div class="scroll"><table id="tE"></table></div></div></div>
+<h3>Insert an employee</h3>
+<div class="row">emp_id <input id="iid" type="number" value="104"> name <input id="inm" value="Kiran"> dept_id <input id="idp" type="number" value="2"><button onclick="ins()">INSERT</button></div>
+<p class="mut">Try: duplicate emp_id 101 (PK violation) · dept_id 9 (FK violation) · empty dept_id (NULL is allowed in FK).</p>
+<h3>Delete a department</h3>
+<div class="row">ON DELETE <select id="act"><option>RESTRICT</option><option>CASCADE</option><option>SET NULL</option></select> delete dept_id <input id="ddp" type="number" value="1"><button onclick="del()">DELETE</button><button class="alt" onclick="reset()">Reset</button></div>
+<div id="log" class="box"></div></section>
+
+<section id="mist"><h2>6. Common mistakes</h2>
+<div class="box warn"><b>1.</b> Thinking FK must be unique. It does not; many children can share one parent.</div>
+<div class="box warn"><b>2.</b> Inserting the child before the parent exists. Always create the parent row first.</div>
+<div class="box warn"><b>3.</b> Dropping a parent table that others reference. Drop the child first or remove the constraint.</div>
+<div class="box warn"><b>4.</b> Using changeable data (phone, name) as a primary key.</div>
+<div class="box warn"><b>5.</b> Confusing PRIMARY KEY with UNIQUE. A table can have many UNIQUE columns, only one PK, and UNIQUE allows NULL.</div></section>
+
+<section id="quiz"><h2>7. Quick quiz</h2><div id="qz"></div><p id="score" class="mut"></p></section>
+
+<section id="prac"><h2>8. Practice problems</h2>
+<ol>
+<li>For a college, pick a good primary key for <b>students</b> and for <b>courses</b>. Say why you chose each one.</li>
+<li>A student can join many courses, and a course has many students. Which table holds the keys that connect them, and what is its composite primary key?</li>
+<li>What should happen if someone records an enrollment for a student who does not exist? Which rule protects us?</li>
+<li>When a student leaves, should their enrollments be blocked, deleted, or set to empty? Defend your choice.</li>
+<li>Name a real-world pair of tables (e.g. orders and customers) and mark the PK, the FK, the parent and the child.</li>
+<li>In an employees table, how can every employee point to their manager, who is also an employee?</li></ol></section>
+
+<section><h2>Recap</h2><div class="box"><b>PK</b> = unique identity of a row (unique + not null, one per table).<br><b>FK</b> = a column that points to another table’s PK, keeping data consistent.<br>Together they build relationships and make JOINs possible.</div></section>
+</main><footer>Primary Key &amp; Foreign Key · session guide</footer>
+
+<script>
+const D0=[[1,"Data Science"],[2,"Marketing"],[3,"Finance"]],E0=[[101,"Asha",1],[102,"Ravi",1],[103,"Meera",2]];
+let D,E;
+function reset(){D=D0.map(r=>r.slice());E=E0.map(r=>r.slice());render();log("Tables reset.","ok")}
+function render(){
+ document.getElementById("tD").innerHTML="<tr><th>dept_id (PK)</th><th>dept_name</th></tr>"+D.map(r=>`<tr><td class="pk">${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+ document.getElementById("tE").innerHTML="<tr><th>emp_id (PK)</th><th>emp_name</th><th>dept_id (FK)</th></tr>"+E.map(r=>`<tr><td class="pk">${r[0]}</td><td>${r[1]}</td><td class="fk">${r[2]===null?"NULL":r[2]}</td></tr>`).join("");
+}
+function log(m,c){const l=document.getElementById("log");const d=document.createElement("div");d.className=c;d.textContent=m;l.prepend(d)}
+function ins(){
+ const id=document.getElementById("iid").value,nm=document.getElementById("inm").value.trim(),dp=document.getElementById("idp").value;
+ if(id===""){return log("ERROR: primary key cannot be NULL.","err")}
+ if(E.some(r=>r[0]==id)){return log("ERROR: duplicate primary key emp_id = "+id+". PK must be unique.","err")}
+ if(dp!==""&&!D.some(r=>r[0]==dp)){return log("ERROR: foreign key violation. dept_id "+dp+" does not exist in departments.","err")}
+ E.push([+id,nm||"Unnamed",dp===""?null:+dp]);render();log("OK: employee "+id+" inserted"+(dp===""?" with NULL dept_id (allowed).":"."),"ok")
+}
+function del(){
+ const dp=+document.getElementById("ddp").value,a=document.getElementById("act").value;
+ if(!D.some(r=>r[0]===dp)){return log("No department with id "+dp+".","err")}
+ const kids=E.filter(r=>r[2]===dp);
+ if(kids.length&&a==="RESTRICT"){return log("ERROR: cannot delete dept "+dp+". "+kids.length+" employee(s) still reference it (RESTRICT).","err")}
+ if(a==="CASCADE"){E=E.filter(r=>r[2]!==dp)}
+ if(a==="SET NULL"){E.forEach(r=>{if(r[2]===dp)r[2]=null})}
+ D=D.filter(r=>r[0]!==dp);render();
+ log("OK: dept "+dp+" deleted. "+(kids.length?kids.length+" child row(s) "+(a==="CASCADE"?"deleted (CASCADE).":"set to NULL."):"No child rows affected."),"ok")
+}
+const Q=[
+["Which key uniquely identifies each row in a table?",["Foreign key","Primary key","Both always","Neither"],1],
+["Can a primary key column contain NULL?",["Yes","Only once","No","Only in composite keys"],2],
+["Can a foreign key column contain duplicate values?",["Yes","No","Only if NULL","Only with CASCADE"],0],
+["A foreign key must match a value in which column?",["Any column of the parent","The parent’s primary (or unique) key","A column in the same row","The child’s primary key"],1],
+["With ON DELETE CASCADE, deleting a parent row will…",["Be blocked","Set child FK to NULL","Delete the matching child rows","Do nothing"],2]];
+let sc=0,ans=0;
+const qz=document.getElementById("qz");
+Q.forEach((q,i)=>{const d=document.createElement("div");d.innerHTML=`<p><b>Q${i+1}.</b> ${q[0]}</p>`;
+ q[1].forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.textContent=o;
+  b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;ans++;
+   const bs=d.querySelectorAll("button");bs[q[2]].classList.add("right");
+   if(j===q[2])sc++;else b.classList.add("wrong");
+   document.getElementById("score").textContent="Score: "+sc+" / "+ans+" answered (of "+Q.length+")"};
+  d.appendChild(b)});qz.appendChild(d)});
+reset();
+</script></body></html>
